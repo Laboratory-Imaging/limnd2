@@ -94,3 +94,5 @@ changes = [
   "FIX: Improved OME-TIFF channel detection and preserved channel order.",
 ]
 
+[releases."0.4.9"]
+message = "OME-TIFF export now handles invalid ND2 acquisition dates."
