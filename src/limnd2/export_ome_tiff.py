@@ -855,7 +855,16 @@ def _julian_day_to_datetime(value: float) -> dt.datetime | None:
     if value <= 0:
         return None
     unix_seconds = (float(value) - 2440587.5) * 86400.0
-    return dt.datetime.fromtimestamp(unix_seconds, tz=dt.timezone.utc)
+    try:
+        return dt.datetime.fromtimestamp(unix_seconds, tz=dt.timezone.utc)
+    except (OSError, OverflowError, ValueError):
+        # Windows can reject pre-1970 timestamps that datetime can represent.
+        try:
+            return dt.datetime(1970, 1, 1, tzinfo=dt.timezone.utc) + dt.timedelta(
+                days=value - 2440587.5
+            )
+        except (OverflowError, ValueError):
+            return None
 
 
 def _make_map_annotation(

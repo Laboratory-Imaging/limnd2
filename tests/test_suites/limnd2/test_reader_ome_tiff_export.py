@@ -1,10 +1,30 @@
 from __future__ import annotations
 
+import datetime as dt
 from pathlib import Path
 
 import limnd2
+from limnd2.export_ome_tiff import _julian_day_to_datetime
 from ome_types import from_xml
 import tifffile
+
+
+def test_acquisition_date_preserves_detailed_timestamp() -> None:
+    # Acquisition date from the DIC grid sample.
+    assert _julian_day_to_datetime(2454707.74515728) == dt.datetime(
+        2008, 8, 29, 5, 53, 1, 588993, tzinfo=dt.timezone.utc
+    )
+
+
+def test_acquisition_date_handles_nd2_values_outside_datetime_range() -> None:
+    for value in (0, 2313.14085800946, float("nan"), float("inf"), 1e20):
+        assert _julian_day_to_datetime(value) is None
+    assert _julian_day_to_datetime(2440587.0) == dt.datetime(
+        1969, 12, 31, 12, tzinfo=dt.timezone.utc
+    )
+    assert _julian_day_to_datetime(2451545.0) == dt.datetime(
+        2000, 1, 1, 12, tzinfo=dt.timezone.utc
+    )
 
 
 def _sample_path(nd2_base_dir: Path, name: str) -> Path:
